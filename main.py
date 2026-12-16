@@ -185,14 +185,17 @@ def _factor_into(n, mult, out):
             stack.append((r, mult * 2))
             continue
         # Perfect cube: float cube root is only a guess, corrected exactly.
-        r = round(n ** (1.0 / 3.0))
-        while (r + 1) * (r + 1) * (r + 1) <= n:
-            r += 1
-        while r * r * r > n:
-            r -= 1
-        if r * r * r == n:
-            stack.append((r, mult * 3))
-            continue
+        # Below 1e9 a cube's root is <= 1000, so its factor was already
+        # stripped by the primorial gcd above; skip the check there.
+        if n > 1000000000:
+            r = round(n ** (1.0 / 3.0))
+            while (r + 1) * (r + 1) * (r + 1) <= n:
+                r += 1
+            while r * r * r > n:
+                r -= 1
+            if r * r * r == n:
+                stack.append((r, mult * 3))
+                continue
         if _is_prime(n):
             out[n] = out.get(n, 0) + mult
             continue
